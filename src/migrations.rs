@@ -91,8 +91,12 @@ mod tests {
 
     #[test]
     fn migrations_are_numbered_and_single_statements() {
-        for (i, (v, _, sql)) in MIGRATIONS.iter().enumerate() {
-            assert_eq!(*v as usize, i + 1);
+        // Versions only have to increase: V39 shipped and was applied without V37/V38,
+        // so gaps are allowed, but order and uniqueness are not negotiable.
+        let mut prev = 0;
+        for (v, _, sql) in MIGRATIONS {
+            assert!(*v > prev, "V{v} must come after V{prev}");
+            prev = *v;
             let s = statement(sql);
             assert!(!s.is_empty() && !s.contains(';'), "V{v} must hold one statement");
         }
